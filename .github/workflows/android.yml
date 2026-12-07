@@ -261,12 +261,18 @@ jobs:
   # scripts run in the interpreter (docs/ANDROID.md, "32-bit devices").
   lib32:
     name: Library armeabi-v7a ${{ matrix.profile }}
+    # (a manual run asked for debug only: nothing here is a debug build)
+    if: ${{ github.event.inputs.profile != 'debug' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(startsWith(github.ref, 'refs/tags/v') && '["release"]' || github.event.inputs.profile == 'debug' && '["debug"]' || github.event.inputs.profile == 'release' && '["release"]' || '["debug", "release"]') }}
+        # Release only: a debug build carries about a gigabyte of debug info
+        # per ABI, so a debug APK with two ABIs outgrows what an APK can hold
+        # (no ZIP64: zipalign cannot even open it). The 64-bit debug APKs
+        # above are unaffected.
+        profile: [release]
     steps:
       - uses: actions/checkout@v4
 
@@ -314,12 +320,14 @@ jobs:
   universal:
     name: APK universal ${{ matrix.profile }}
     needs: [apk, lib32]
+    if: ${{ github.event.inputs.profile != 'debug' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(startsWith(github.ref, 'refs/tags/v') && '["release"]' || github.event.inputs.profile == 'debug' && '["debug"]' || github.event.inputs.profile == 'release' && '["release"]' || '["debug", "release"]') }}
+        # (release only, as `lib32`: two ABIs of a debug build do not fit in one APK)
+        profile: [release]
     steps:
       - uses: actions/checkout@v4
 

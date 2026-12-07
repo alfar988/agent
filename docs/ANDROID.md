@@ -24,12 +24,14 @@ carries arm64-v8a and armeabi-v7a ("32-bit devices" below).
 ## Building
 
 CI (`.github/workflows/android.yml`) builds on every push / PR that touches
-Rust sources, debug and release: the 64-bit APKs with xbuild (arm64 and x64,
-`roblox-studio-mobile-<arch>-<profile>.apk`), the 32-bit library
-(armeabi-v7a) with cargo and the NDK, and from those the universal APK
-(arm64-v8a + armeabi-v7a) and an armeabi-v7a-only APK
-(`roblox-studio-mobile-universal-<profile>.apk`,
-`roblox-studio-mobile-armeabi-v7a-<profile>.apk`). A `v*` tag adds the
+Rust sources: the 64-bit APKs with xbuild (arm64 and x64, debug and release,
+`roblox-studio-mobile-<arch>-<profile>.apk`), and, for release only, the
+32-bit library (armeabi-v7a) with cargo and the NDK and from it the universal
+APK (arm64-v8a + armeabi-v7a) and an armeabi-v7a-only APK
+(`roblox-studio-mobile-universal-release.apk`,
+`roblox-studio-mobile-armeabi-v7a-release.apk`). (A debug build carries about
+a gigabyte of debug info per ABI: two of them outgrow an APK, which has no
+ZIP64, and `zipalign` cannot open the archive.) A `v*` tag adds the
 release APKs to the tag's GitHub release (`RobloxStudioMobile-universal.apk`,
 `-arm64-v8a.apk`, `-armeabi-v7a.apk`, `-x86_64.apk`, `SHA256SUMS-android`);
 the editor's update notice (src/update.rs) stays off on Android, where the

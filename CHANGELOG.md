@@ -13,6 +13,9 @@
 - A Home screen banner and the app name / developer in the About window.
 
 ### Changed
+- The universal and armeabi-v7a-only APKs are built from release builds only
+  (a debug APK with two ABIs is over 2 GiB, which `zipalign` and Android cannot
+  read); `tools/android/merge-apk.py` says so when an APK would be that large.
 - **New interface:** the "Midnight" theme (blue-black panels, violet accent,
   rounded corners, soft shadows), rounder Home screen cards, buttons and
   filter chips.

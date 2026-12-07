@@ -48,6 +48,10 @@ KNOWN_ABIS = {"armeabi-v7a", "arm64-v8a", "x86", "x86_64"}
 # A fixed timestamp for the entries added here: the same inputs give the
 # same APK bytes (before signing).
 FIXED_DATE = (2026, 1, 1, 0, 0, 0)
+# Past 2 GiB a zip needs ZIP64 (Python writes it, zipalign and Android do not
+# read it). A debug build carries about a gigabyte of debug info per ABI, so
+# two debug ABIs in one APK end up here: merge release builds.
+MAX_APK_BYTES = int(os.environ.get("MERGE_APK_MAX_BYTES", 2**31 - 1))
 
 
 def die(msg):
@@ -192,6 +196,13 @@ def main():
         aligned = os.path.join(work, "aligned.apk")
         abis = merge(args.base, adds, set(args.drop), merged)
         print(f"merge-apk: ABIs in the result: {', '.join(abis)}")
+        size = os.path.getsize(merged)
+        if size > MAX_APK_BYTES:
+            die(
+                f"the merged APK is {size / 1e9:.2f} GB: past 2 GiB a zip needs ZIP64, which zipalign and "
+                "Android cannot read. A debug build carries about a gigabyte of debug info per ABI; "
+                "merge release builds (or strip the libraries first)."
+            )
         run([zipalign, "-p", "-f", "4", merged, aligned])
         run([zipalign, "-c", "-p", "4", aligned])
         if args.no_sign:
