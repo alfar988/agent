@@ -172,6 +172,20 @@ What is different on a 32-bit build:
   (`src/android/turnip.rs` skips them on any other architecture); a 32-bit
   device uses its own GPU driver.
 
+Checking 32-bit code without an NDK: a plain `cargo check` does not run
+rustc's MIR lints, so it misses `arithmetic_overflow` / `unconditional_panic`
+(for example `1 << 32` on a `usize`), which `cargo build` turns into errors.
+This catches them (it type-checks and lints, without generating code):
+
+```sh
+rustup target add armv7-linux-androideabi
+RUSTC_BOOTSTRAP=1 RUSTFLAGS="-Zno-codegen --emit=obj" \
+  cargo check -p rustudio-android --target armv7-linux-androideabi
+```
+
+(Build scripts that compile C or C++ need a compiler for the target: the NDK's,
+or any stand-in that accepts `-c ... -o file`.)
+
 ## What is where
 
 | Concern | Desktop | Android |

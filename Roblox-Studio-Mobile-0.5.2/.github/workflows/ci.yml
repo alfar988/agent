@@ -31,8 +31,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libudev-dev
       - run: cargo check --workspace --all-targets --locked
       # The Linux runner has no display, which the editor self-test needs.
+      # (--no-fail-fast: every failing test shows in one run, not one per run)
       - if: runner.os != 'Linux'
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
 
   # macOS: Apple Silicon and Intel. The tests run here too (the GPU tests
   # skip themselves when the runner has no Metal device).
@@ -48,7 +49,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --workspace --all-targets --locked
-      - run: cargo test --workspace --locked
+      - run: cargo test --workspace --locked --no-fail-fast
 
   # rustudio.app for Apple Silicon and Intel in one (ad-hoc signed, not
   # notarized), as a build artifact; attached to the release for a v* tag.

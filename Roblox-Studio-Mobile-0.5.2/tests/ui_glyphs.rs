@@ -41,6 +41,14 @@ fn collect(tokens: TokenStream, path: &Path, glyphs: &mut BTreeMap<char, BTreeSe
                             | ("runtime.rs" | "ui_shots.rs", '\u{2063}')
                         // The Android clipboard's seed text is never shown.
                             | ("clipboard.rs", '\u{200b}')
+                        // Private-use stand-ins in the colour-glyph and ligature
+                        // tests: test data, never shown.
+                            | ("gui_color_glyphs.rs", '\u{e000}')
+                            | ("gui_ligatures.rs", '\u{e000}' | '\u{f174}' | '\u{f175}')
+                        // Drawn from the runtime fonts of the in-game menu and the
+                        // touch UI (the Robux sign, a "to top" arrow), not the editor's.
+                            | ("game_menu.rs", '\u{23e3}')
+                            | ("touch_input.rs", '\u{2912}')
                     ) {
                         continue;
                     }

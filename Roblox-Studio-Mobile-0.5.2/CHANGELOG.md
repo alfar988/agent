@@ -23,10 +23,21 @@
   `CREDITS.md` keep rustudio's notices and add this fork's.
 - `vendor/mlua-sys`: `lua_Integer` is `i64` on every target (upstream: `i32` on
   32-bit), which is what lets the engine compile for `armeabi-v7a`.
+- `rustudio-render`: the draw sort's key-range check compares as `u64` (a
+  `1 << 32` shift on a `usize` overflowed on 32-bit targets: `error: this
+  arithmetic operation will overflow`).
 - On 32-bit targets Luau's native code generator (x86_64 / arm64 only) is
   replaced by a stub, so `--!native` code runs interpreted
   (`vendor/luau0-src/PATCHES.md`), and the decoded-pixel and texture-upload
   caches are 64 MB instead of 192 MB.
+
+- Desktop CI: `tests/ui_glyphs.rs` (which scans the source for characters the
+  bundled fonts lack) failed on macOS and Windows, with the same five
+  characters, in the original rustudio 0.5.2 source too. Its allowlist now
+  names them: private-use stand-ins in the colour-glyph and ligature tests, and
+  two glyphs in `src/game_menu.rs` and `src/touch_input.rs`, which no build
+  compiles (the live copies are under `crates/`). `cargo test` runs with
+  `--no-fail-fast`, so one run lists every failing test.
 
 ### Removed
 - The old screenshots (`docs/images`), which showed the previous interface.

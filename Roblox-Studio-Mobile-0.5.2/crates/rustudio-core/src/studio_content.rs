@@ -133,7 +133,7 @@ pub fn spawn_background_install_if_missing() {
                     crate::studio_target::VERSION,
                 ));
                 match install_retrying(&background_step) {
-                    Ok(v) => post(false, format!("Studio content {v} installed. Restart rustudio to use it everywhere.")),
+                    Ok(v) => post(false, format!("Studio content {v} installed. Restart Roblox Studio Mobile to use it everywhere.")),
                     Err(e) => post(true, format!(
                         "Couldn't download Studio content {pinned}: {e}. It continues where it stopped at the next start; `rustudio --install-studio-content` retries now."
                     )),

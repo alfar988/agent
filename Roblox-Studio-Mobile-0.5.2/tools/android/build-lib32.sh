@@ -84,6 +84,18 @@ export "CARGO_TARGET_${env_upper}_LINKER=$cc"
 export "CXXSTDLIB_${env_triple}=c++_static"
 export CARGO_PROFILE_RELEASE_LTO="${CARGO_PROFILE_RELEASE_LTO:-thin}"
 
+# A Rust link doesn't bring in clang's compiler runtime (libclang_rt.builtins),
+# which clang's own link would. Add it as a last resort for any helper (an
+# __aeabi_* routine, say) that the C and C++ code references and Rust's
+# compiler_builtins doesn't define. lld only takes an archive member for a
+# symbol that is still undefined, and compiler_builtins' symbols are weak, so
+# nothing is defined twice.
+builtins=$("$cc" --print-libgcc-file-name 2>/dev/null || true)
+if [ -n "$builtins" ] && [ -f "$builtins" ]; then
+    export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=$builtins"
+    echo "build-lib32: compiler runtime as a fallback: $builtins"
+fi
+
 args=(build -p rustudio-android --target "$triple")
 if [ "$profile" = release ]; then
     args+=(--release)
